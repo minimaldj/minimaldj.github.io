@@ -1,0 +1,20 @@
+name: Idea / アイデア・要望
+description: Something you'd like Minimal DJ to do. / ほしい機能を教えてください。
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Any language is fine. / 日本語・英語、どちらでも大丈夫です。
+        Please search the existing ideas first and give a 👍 if yours is already there. / 同じ要望がすでにあれば、👍 を付けてください。
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / どんなことをしたいですか？
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter to you? / それがあると何がうれしいですか？

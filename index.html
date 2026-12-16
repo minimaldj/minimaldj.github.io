@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal DJ — your MacBook trackpad is the DJ controller</title>
+<meta name="description" content="Two turntables, a crossfader and knobs, all on your MacBook trackpad. No controller, no mouse pointer. Coming soon for Mac.">
+<meta property="og:title" content="Minimal DJ — your MacBook trackpad is the DJ controller">
+<meta property="og:description" content="Scratch with your fingers on the trackpad. No controller needed. Coming soon for Mac.">
+<meta property="og:image" content="https://minimaldj.github.io/og.png">
+<meta property="og:url" content="https://minimaldj.github.io/">
+<link rel="canonical" href="https://minimaldj.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0E12">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #0B0E12; --panel: #161B22; --line: #2B323C; --text: #F2F5F8; --dim: #8A94A3;
+    --a: #00D8FF; --b: #FF9500; --accent: #FFD60A;
+    --r: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; font-size: 18px; }
+  .logo i { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; font-style: normal; font-size: 15px; color: #05070A; }
+  .logo .la { background: var(--a); } .logo .lb { background: var(--b); margin-left: 4px; }
+  .lang { position: relative; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px 0 12px; background: var(--panel); }
+  .lang:focus-within { border-color: var(--dim); }
+  .globe { font-size: 14px; }
+  .lang select { appearance: none; -webkit-appearance: none; background: none; border: 0; color: var(--text); font: inherit; font-size: 14px; padding: 7px 18px 7px 0; cursor: pointer; outline: none; }
+  .lang::after { content: "▾"; position: absolute; right: 11px; color: var(--dim); font-size: 11px; pointer-events: none; }
+  .lang option { color: #000; }
+
+  .hero { text-align: center; padding: 56px 0 32px; }
+  .nb { display: inline-block; }
+  .tag { display: inline-block; font-size: 13px; color: var(--accent); border: 1px solid #4A4320; background: #1C1A0E; padding: 4px 12px; border-radius: 999px; margin-bottom: 22px; }
+  h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -.02em; }
+  h1 .hl { background: linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--dim); font-size: clamp(16px, 2.2vw, 19px); max-width: 640px; margin: 0 auto 30px; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #05070A; font-weight: 800; text-decoration: none;
+    padding: 15px 28px; border-radius: 999px; font-size: 17px; border: 0; cursor: pointer; }
+  .cta:hover { filter: brightness(1.06); }
+  .cta[aria-disabled="true"] { background: var(--panel); color: var(--dim); cursor: default; }
+  .note { color: var(--dim); font-size: 13px; margin-top: 12px; }
+
+  .shot { margin: 44px auto 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); background: #000; }
+  .shot video, .shot img { display: block; width: 100%; height: auto; }
+
+  section { padding: 72px 0 0; }
+  h2 { font-size: clamp(24px, 3.4vw, 34px); margin: 0 0 10px; letter-spacing: -.01em; }
+  .lead { color: var(--dim); margin: 0 0 32px; max-width: 640px; }
+
+  .pad-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; }
+  .pad { width: 100%; height: auto; display: block; }
+  .moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .moves li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+  .moves b { display: block; font-size: 15px; }
+  .moves span { color: var(--dim); font-size: 14px; }
+  .moves .dot { color: #05070A; font-size: 14px; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #05070A; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--dim); font-size: 15px; }
+  .ico { font-size: 22px; margin-bottom: 10px; display: block; }
+
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--dim); font-weight: 400; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--dim); margin: 10px 0 0; font-size: 15px; }
+
+  .final { text-align: center; padding: 80px 0 24px; }
+  footer { color: var(--dim); font-size: 13px; text-align: center; padding: 40px 0 48px; border-top: 1px solid var(--line); margin-top: 72px; }
+
+  @media (max-width: 760px) {
+    .pad-grid, .cards { grid-template-columns: 1fr; }
+    .hero { padding-top: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span><i class="la">A</i><i class="lb">B</i></span> Minimal DJ</div>
+    <label class="lang">
+      <span class="globe" aria-hidden="true">🌐</span>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="hero">
+    <span class="tag" data-t="tag"></span>
+    <h1><span data-h="h1a"></span><br><span data-h="h1b"></span></h1>
+    <p class="sub" data-t="sub"></p>
+    <a class="cta js-signup" href="#" target="_blank" rel="noopener" data-t="cta"></a>
+    <p class="note js-note" data-t="note"></p>
+    <div class="shot">
+      <video src="demo.mp4" poster="app.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Minimal DJ demo"></video>
+    </div>
+  </div>
+
+  <section>
+    <h2 data-t="s1_h"></h2>
+    <p class="lead" data-t="s1_lead"></p>
+    <div class="pad-grid">
+      <svg class="pad" viewBox="0 0 520 330" role="img" aria-label="Trackpad layout: a turntable on each half, crossfader along the bottom">
+        <rect x="2" y="2" width="516" height="326" rx="22" fill="#161B22" stroke="#2B323C" stroke-width="2"/>
+        <line x1="260" y1="18" x2="260" y2="250" stroke="#2B323C" stroke-dasharray="4 6"/>
+        <rect x="18" y="18" width="30" height="30" rx="7" fill="#00D8FF"/>
+        <text x="33" y="39" fill="#05070A" font-size="17" font-weight="800" text-anchor="middle" font-family="-apple-system, sans-serif">A</text>
+        <rect x="472" y="18" width="30" height="30" rx="7" fill="#FF9500"/>
+        <text x="487" y="39" fill="#05070A" font-size="17" font-weight="800" text-anchor="middle" font-family="-apple-system, sans-serif">B</text>
+        <circle cx="132" cy="140" r="96" fill="#05070A" stroke="#00D8FF" stroke-width="4"/>
+        <circle cx="132" cy="140" r="68" fill="none" stroke="#1E2530"/><circle cx="132" cy="140" r="48" fill="none" stroke="#1E2530"/>
+        <circle cx="132" cy="140" r="26" fill="#00D8FF"/><circle cx="132" cy="140" r="4" fill="#05070A"/>
+        <path d="M 104.0 62.9 A 82 82 0 0 1 211.2 118.8" fill="none" stroke="#00D8FF" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 213.5 127.5 L 217.2 114.1 L 203.7 117.7 Z" fill="#00D8FF"/>
+        <circle cx="388" cy="140" r="96" fill="#05070A" stroke="#FF9500" stroke-width="4"/>
+        <circle cx="388" cy="140" r="68" fill="none" stroke="#1E2530"/><circle cx="388" cy="140" r="48" fill="none" stroke="#1E2530"/>
+        <circle cx="388" cy="140" r="26" fill="#FF9500"/><circle cx="388" cy="140" r="4" fill="#05070A"/>
+        <path d="M 360.0 62.9 A 82 82 0 0 1 467.2 118.8" fill="none" stroke="#FF9500" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 469.5 127.5 L 473.2 114.1 L 459.7 117.7 Z" fill="#FF9500"/>
+        <text x="260" y="264" fill="#8A94A3" font-size="12" letter-spacing="1" text-anchor="middle" font-family="-apple-system, sans-serif">CROSSFADER</text>
+        <rect x="18" y="274" width="484" height="38" rx="10" fill="#0F1318" stroke="#2B323C"/>
+        <rect x="130" y="290" width="260" height="6" rx="3" fill="#2B323C"/>
+        <rect x="246" y="281" width="28" height="24" rx="6" fill="#F2F5F8"/>
+        <rect x="258" y="285" width="4" height="16" rx="2" fill="#E0115F"/>
+      </svg>
+      <ul class="moves">
+        <li><span class="dot" style="background:var(--a)">1</span><div><b data-t="m1_t"></b><span data-t="m1_d"></span></div></li>
+        <li><span class="dot" style="background:var(--b)">2</span><div><b data-t="m2_t"></b><span data-t="m2_d"></span></div></li>
+        <li><span class="dot" style="background:#F2F5F8">3</span><div><b data-t="m3_t"></b><span data-t="m3_d"></span></div></li>
+        <li><span class="dot" style="background:var(--accent)">4</span><div><b data-t="m4_t"></b><span data-t="m4_d"></span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="s2_h"></h2>
+    <p class="lead" data-t="s2_lead"></p>
+    <div class="cards">
+      <div class="card"><span class="ico">⌨️</span><h3 data-t="c1_t"></h3><p data-t="c1_d"></p></div>
+      <div class="card"><span class="ico">🎵</span><h3 data-t="c2_t"></h3><p data-t="c2_d"></p></div>
+      <div class="card"><span class="ico">💻</span><h3 data-t="c3_t"></h3><p data-t="c3_d"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="faq_h"></h2>
+    <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+    <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+    <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+    <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+    <details><summary data-t="q5"></summary><p data-t="a5"></p></details>
+  </section>
+
+  <div class="final">
+    <h2 data-t="fin_h"></h2>
+    <p class="lead" style="margin:0 auto 26px" data-t="fin_lead"></p>
+    <a class="cta js-signup" href="#" target="_blank" rel="noopener" data-t="cta"></a>
+  </div>
+
+  <footer><span data-t="foot"></span> · <a class="js-privacy" href="privacy.html" data-t="privacy"></a></footer>
+</div>
+
+<script>
+// Paste the Google Form link here once it exists. Until then the buttons say "sign-up opens soon".
+const FORM_URL = "";
+
+// One entry per language. h1a / h1b may hold markup; everything else is plain text.
+const T = {
+en: {
+  title: "Minimal DJ — your MacBook trackpad is the DJ controller",
+  tag: "Coming soon for Mac",
+  h1a: "Your MacBook trackpad", h1b: '<span class="hl">is the DJ controller.</span>',
+  sub: "Two turntables, a crossfader and knobs, all under your fingers. No controller to buy. No mouse pointer to chase.",
+  cta: "Tell me when it launches", cta_soon: "Sign-up opens soon",
+  note: "One short form. We only email you about the launch.",
+  s1_h: "The whole trackpad is the deck.",
+  s1_lead: "Each half of the trackpad is a turntable. You never aim a pointer: just put your fingers down and play.",
+  m1_t: "Circle on the platter: scratch", m1_d: "One finger, real record motion. One full circle is one full turn.",
+  m2_t: "Circle outside it: nudge", m2_d: "Push or hold back a playing track to line up the beats.",
+  m3_t: "Slide along the bottom: crossfade", m3_d: "Blend A into B, with a centre detent you can feel.",
+  m4_t: "Two fingers: turn a knob", m4_d: "EQ, filter, reverb and volume, picked by where you place your fingers.",
+  s2_h: "Made for your first mix.", s2_lead: "Only what you need, laid out so you can read it at a glance.",
+  c1_t: "Keys match the screen", c1_d: "The buttons on screen sit where their keys sit on your keyboard. CUE, PLAY, SYNC, hot cues, loops.",
+  c2_t: "Drop a song, play it", c2_d: "Drag an MP3 or WAV onto a deck. Tempo and beat are found for you, and SYNC lines them up.",
+  c3_t: "Just your Mac", c3_d: "Plays through your Mac's speakers, or switches to your audio interface when it's plugged in.",
+  faq_h: "Questions",
+  q1: "Which Macs will it run on?", a1: "Macs with a built-in trackpad or a Magic Trackpad. Apple silicon first.",
+  q2: "Do I need a DJ controller?", a2: "No. That is the whole idea.",
+  q3: "How much will it cost?", a3: "The plan is free to try, with a one-time purchase to unlock everything. No subscription.",
+  q4: "Where do my songs come from?", a4: "Music files you own, such as MP3, WAV, AIFF or FLAC. Songs locked to a streaming subscription only work in DJ apps licensed for that service.",
+  q5: "Which languages?", a5: "The app will come in English, Japanese, Spanish, Portuguese, German and French.",
+  fin_h: "Want to try it first?", fin_lead: "Leave your email and you'll be among the first to get it.",
+  privacy: "Privacy",
+  foot: "Minimal DJ · No cookies, no tracking on this page."
+},
+ja: {
+  title: "Minimal DJ — MacBook のトラックパッドが DJ コントローラーになる",
+  tag: "Mac 向けに準備中",
+  h1a: '<span class="nb">MacBook の</span><span class="nb">トラックパッドが、</span>',
+  h1b: '<span class="hl nb">DJ コントローラーに</span><span class="hl nb">なる。</span>',
+  sub: "2台のターンテーブル、フェーダー、つまみを、全部指先で。コントローラーを買わなくていい。マウスのカーソルを探さなくていい。",
+  cta: "リリースを知らせてほしい", cta_soon: "登録受付はまもなく",
+  note: "かんたんなフォームです。お知らせ以外のメールは送りません。",
+  s1_h: "トラックパッド全体が、DJ 機材。",
+  s1_lead: "左半分と右半分が、それぞれ1台のターンテーブル。カーソルを合わせる必要はありません。指を置けば、そのまま操作できます。",
+  m1_t: "円盤の上で円を描く：スクラッチ", m1_d: "指1本で、レコードを回すのと同じ動き。1周で1回転。",
+  m2_t: "円盤の外側で回す：ナッジ", m2_d: "流れている曲を少し進めたり遅らせたりして、リズムを合わせます。",
+  m3_t: "下の帯をなぞる：クロスフェード", m3_d: "A から B へなめらかに。真ん中でちゃんと止まります。",
+  m4_t: "指2本：つまみを回す", m4_d: "EQ・フィルター・リバーブ・音量。指を置く場所で選びます。",
+  s2_h: "はじめての DJ のために。", s2_lead: "必要なものだけを、ひと目で分かる配置で。",
+  c1_t: "キーが画面と同じ並び", c1_d: "画面のボタンは、キーボードの同じ位置のキーで押せます。CUE、PLAY、SYNC、キュー、ループ。",
+  c2_t: "曲を落とせば、すぐ鳴る", c2_d: "MP3 や WAV をデッキにドラッグするだけ。テンポは自動で調べて、SYNC で合わせます。",
+  c3_t: "Mac だけで", c3_d: "Mac のスピーカーから鳴ります。オーディオインターフェースをつなげば、自動でそちらへ。",
+  faq_h: "よくある質問",
+  q1: "どの Mac で使えますか？", a1: "トラックパッドが付いた Mac、または Magic Trackpad をつないだ Mac です。まずは Apple シリコン搭載機から。",
+  q2: "DJ コントローラーは必要ですか？", a2: "いりません。それがこのアプリのいちばんの特徴です。",
+  q3: "値段は？", a3: "無料で試せて、全部使うには買い切りの予定です。月額料金はありません。",
+  q4: "曲はどこから入れますか？", a4: "自分で持っている音楽ファイル（MP3・WAV・AIFF・FLAC など）です。配信サービスの曲は、その配信サービスと提携した DJ アプリでしか使えません。",
+  q5: "対応する言語は？", a5: "アプリは英語・日本語・スペイン語・ポルトガル語・ドイツ語・フランス語に対応する予定です。",
+  fin_h: "いち早く試したい方へ", fin_lead: "メールアドレスを登録すると、リリース時に最初にお知らせします。",
+  privacy: "プライバシー",
+  foot: "Minimal DJ · このページは Cookie や追跡を使っていません。"
+},
+es: {
+  title: "Minimal DJ — el trackpad de tu MacBook es tu controlador de DJ",
+  tag: "Muy pronto para Mac",
+  h1a: "El trackpad de tu MacBook", h1b: '<span class="hl">es tu controlador de DJ.</span>',
+  sub: "Dos platos, un crossfader y perillas, todo bajo tus dedos. Sin controlador que comprar. Sin perseguir el puntero del ratón.",
+  cta: "Avísame cuando salga", cta_soon: "El registro abre pronto",
+  note: "Un formulario corto. Solo te escribiremos sobre el lanzamiento.",
+  s1_h: "Todo el trackpad es tu equipo.",
+  s1_lead: "Cada mitad del trackpad es un plato. No hace falta apuntar con el puntero: pon los dedos y a mezclar.",
+  m1_t: "Círculos sobre el plato: scratch", m1_d: "Un dedo, el movimiento real de un vinilo. Un círculo completo es una vuelta completa.",
+  m2_t: "Círculos por fuera: nudge", m2_d: "Adelanta o frena un poco la pista que suena para cuadrar los beats.",
+  m3_t: "Desliza por abajo: crossfade", m3_d: "Pasa de A a B, con un tope en el centro que se nota.",
+  m4_t: "Dos dedos: gira una perilla", m4_d: "EQ, filtro, reverb y volumen, según dónde pongas los dedos.",
+  s2_h: "Hecho para tu primera mezcla.", s2_lead: "Solo lo necesario, ordenado para entenderlo de un vistazo.",
+  c1_t: "Las teclas coinciden con la pantalla", c1_d: "Cada botón está donde está su tecla en el teclado. CUE, PLAY, SYNC, hot cues y loops.",
+  c2_t: "Suelta una canción y suena", c2_d: "Arrastra un MP3 o WAV a un plato. Detecta el tempo y el beat, y SYNC los alinea.",
+  c3_t: "Solo tu Mac", c3_d: "Suena por los altavoces del Mac, o pasa a tu interfaz de audio en cuanto la conectas.",
+  faq_h: "Preguntas",
+  q1: "¿En qué Mac funciona?", a1: "En Mac con trackpad integrado o con Magic Trackpad. Primero en Apple silicon.",
+  q2: "¿Necesito un controlador de DJ?", a2: "No. Esa es justamente la idea.",
+  q3: "¿Cuánto costará?", a3: "La idea es que puedas probarla gratis y desbloquear todo con un único pago. Sin suscripción.",
+  q4: "¿De dónde salen mis canciones?", a4: "De tus propios archivos de música, como MP3, WAV, AIFF o FLAC. Las canciones de un servicio de streaming solo funcionan en apps de DJ con licencia de ese servicio.",
+  q5: "¿En qué idiomas?", a5: "La app estará en inglés, japonés, español, portugués, alemán y francés.",
+  fin_h: "¿Quieres probarla antes?", fin_lead: "Deja tu email y serás de los primeros en tenerla.",
+  privacy: "Privacidad",
+  foot: "Minimal DJ · Esta página no usa cookies ni rastreo."
+},
+pt: {
+  title: "Minimal DJ — o trackpad do seu MacBook é a sua controladora de DJ",
+  tag: "Em breve para Mac",
+  h1a: "O trackpad do seu MacBook", h1b: '<span class="hl">é a sua controladora de DJ.</span>',
+  sub: "Dois toca-discos, um crossfader e knobs, tudo na ponta dos dedos. Sem controladora para comprar. Sem caçar o ponteiro do mouse.",
+  cta: "Me avise no lançamento", cta_soon: "Cadastro abre em breve",
+  note: "Um formulário rápido. Só enviaremos e-mails sobre o lançamento.",
+  s1_h: "O trackpad inteiro é o seu equipamento.",
+  s1_lead: "Cada metade do trackpad é um toca-discos. Nada de mirar com o ponteiro: é só pôr os dedos e tocar.",
+  m1_t: "Círculos no prato: scratch", m1_d: "Um dedo, o movimento real do vinil. Um círculo completo é uma volta completa.",
+  m2_t: "Círculos por fora: nudge", m2_d: "Adiante ou segure um pouco a faixa que está tocando para alinhar as batidas.",
+  m3_t: "Deslize na parte de baixo: crossfade", m3_d: "Passe de A para B, com uma trava no centro que dá para sentir.",
+  m4_t: "Dois dedos: gire um knob", m4_d: "EQ, filtro, reverb e volume, escolhidos pelo lugar onde você põe os dedos.",
+  s2_h: "Feito para a sua primeira mixagem.", s2_lead: "Só o necessário, organizado para entender de relance.",
+  c1_t: "Teclas iguais à tela", c1_d: "Cada botão fica onde está a tecla dele no teclado. CUE, PLAY, SYNC, hot cues e loops.",
+  c2_t: "Solte a música e toque", c2_d: "Arraste um MP3 ou WAV para um deck. O andamento e a batida são detectados, e o SYNC alinha tudo.",
+  c3_t: "Só o seu Mac", c3_d: "Toca nos alto-falantes do Mac, ou muda para a sua interface de áudio quando ela é conectada.",
+  faq_h: "Perguntas",
+  q1: "Em quais Macs funciona?", a1: "Em Macs com trackpad embutido ou com Magic Trackpad. Primeiro em Apple silicon.",
+  q2: "Preciso de uma controladora de DJ?", a2: "Não. Essa é justamente a ideia.",
+  q3: "Quanto vai custar?", a3: "A ideia é ser grátis para testar, com uma compra única para liberar tudo. Sem assinatura.",
+  q4: "De onde vêm as minhas músicas?", a4: "Dos seus próprios arquivos de música, como MP3, WAV, AIFF ou FLAC. Músicas presas a um serviço de streaming só funcionam em apps de DJ licenciados por esse serviço.",
+  q5: "Quais idiomas?", a5: "O app terá inglês, japonês, espanhol, português, alemão e francês.",
+  fin_h: "Quer testar antes?", fin_lead: "Deixe seu e-mail e seja um dos primeiros a receber.",
+  privacy: "Privacidade",
+  foot: "Minimal DJ · Esta página não usa cookies nem rastreamento."
+},
+de: {
+  title: "Minimal DJ — das Trackpad deines MacBook ist dein DJ-Controller",
+  tag: "Bald für den Mac",
+  h1a: "Das Trackpad deines MacBook", h1b: '<span class="hl">ist dein DJ-Controller.</span>',
+  sub: "Zwei Plattenspieler, ein Crossfader und Regler, alles unter deinen Fingern. Kein Controller nötig. Kein Mauszeiger, dem du hinterherjagst.",
+  cta: "Sag mir Bescheid, wenn es losgeht", cta_soon: "Anmeldung bald möglich",
+  note: "Ein kurzes Formular. Wir schreiben dir nur zum Start.",
+  s1_h: "Das ganze Trackpad ist dein Setup.",
+  s1_lead: "Jede Hälfte des Trackpads ist ein Plattenspieler. Kein Zielen mit dem Zeiger: Finger drauf und loslegen.",
+  m1_t: "Kreise auf dem Teller: Scratch", m1_d: "Ein Finger, echte Plattenbewegung. Ein voller Kreis ist eine volle Umdrehung.",
+  m2_t: "Kreise außerhalb: Nudge", m2_d: "Schieb einen laufenden Track an oder bremse ihn, bis die Beats sitzen.",
+  m3_t: "Unten entlangwischen: Crossfade", m3_d: "Blende von A nach B, mit einer spürbaren Mittelraste.",
+  m4_t: "Zwei Finger: Regler drehen", m4_d: "EQ, Filter, Reverb und Lautstärke, je nachdem, wo du die Finger ablegst.",
+  s2_h: "Gemacht für deinen ersten Mix.", s2_lead: "Nur das Nötige, auf einen Blick verständlich angeordnet.",
+  c1_t: "Tasten wie auf dem Bildschirm", c1_d: "Jeder Button liegt dort, wo seine Taste auf der Tastatur liegt. CUE, PLAY, SYNC, Hot Cues und Loops.",
+  c2_t: "Song reinziehen, abspielen", c2_d: "Zieh eine MP3 oder WAV auf ein Deck. Tempo und Beat werden erkannt, SYNC gleicht sie an.",
+  c3_t: "Nur dein Mac", c3_d: "Spielt über die Mac-Lautsprecher oder wechselt zu deinem Audio-Interface, sobald es angeschlossen ist.",
+  faq_h: "Fragen",
+  q1: "Auf welchen Macs läuft es?", a1: "Auf Macs mit eingebautem Trackpad oder Magic Trackpad. Zuerst auf Apple Silicon.",
+  q2: "Brauche ich einen DJ-Controller?", a2: "Nein. Genau darum geht es.",
+  q3: "Was wird es kosten?", a3: "Geplant: kostenlos testen, alles freischalten mit einem Einmalkauf. Kein Abo.",
+  q4: "Woher kommen meine Songs?", a4: "Aus deinen eigenen Musikdateien wie MP3, WAV, AIFF oder FLAC. Songs aus einem Streaming-Abo funktionieren nur in DJ-Apps, die für diesen Dienst lizenziert sind.",
+  q5: "Welche Sprachen?", a5: "Die App gibt es auf Englisch, Japanisch, Spanisch, Portugiesisch, Deutsch und Französisch.",
+  fin_h: "Willst du es früh testen?", fin_lead: "Hinterlass deine E-Mail-Adresse und du gehörst zu den Ersten, die es bekommen.",
+  privacy: "Datenschutz",
+  foot: "Minimal DJ · Keine Cookies, kein Tracking auf dieser Seite."
+},
+fr: {
+  title: "Minimal DJ — le trackpad de ton MacBook devient ton contrôleur DJ",
+  tag: "Bientôt sur Mac",
+  h1a: "Le trackpad de ton MacBook", h1b: '<span class="hl">devient ton contrôleur DJ.</span>',
+  sub: "Deux platines, un crossfader et des potards, tout sous tes doigts. Pas de contrôleur à acheter. Pas de pointeur à viser.",
+  cta: "Préviens-moi à la sortie", cta_soon: "Inscriptions bientôt ouvertes",
+  note: "Un formulaire rapide. On ne t'écrit que pour la sortie.",
+  s1_h: "Tout le trackpad devient ton matériel.",
+  s1_lead: "Chaque moitié du trackpad est une platine. Pas besoin de viser avec le pointeur : pose tes doigts et joue.",
+  m1_t: "Cercles sur le plateau : scratch", m1_d: "Un doigt, le vrai geste du vinyle. Un cercle complet égale un tour complet.",
+  m2_t: "Cercles à l'extérieur : nudge", m2_d: "Pousse ou retiens un peu le morceau en cours pour caler les beats.",
+  m3_t: "Glisse en bas : crossfade", m3_d: "Passe de A à B, avec un cran au centre que tu sens.",
+  m4_t: "Deux doigts : tourne un potard", m4_d: "EQ, filtre, reverb et volume, choisis selon l'endroit où tu poses les doigts.",
+  s2_h: "Pensé pour ton premier mix.", s2_lead: "Juste l'essentiel, disposé pour se comprendre d'un coup d'œil.",
+  c1_t: "Les touches suivent l'écran", c1_d: "Chaque bouton est placé comme sa touche sur le clavier. CUE, PLAY, SYNC, hot cues et boucles.",
+  c2_t: "Glisse un morceau, c'est parti", c2_d: "Fais glisser un MP3 ou un WAV sur une platine. Le tempo et le beat sont détectés, et SYNC les aligne.",
+  c3_t: "Juste ton Mac", c3_d: "Le son sort des haut-parleurs du Mac, ou passe sur ton interface audio dès qu'elle est branchée.",
+  faq_h: "Questions",
+  q1: "Sur quels Mac ça marche ?", a1: "Les Mac avec trackpad intégré ou Magic Trackpad. D'abord sur Apple silicon.",
+  q2: "Faut-il un contrôleur DJ ?", a2: "Non. C'est tout l'intérêt.",
+  q3: "Combien ça coûtera ?", a3: "L'idée : gratuit à l'essai, puis un achat unique pour tout débloquer. Sans abonnement.",
+  q4: "D'où viennent mes morceaux ?", a4: "De tes propres fichiers audio : MP3, WAV, AIFF ou FLAC. Les titres liés à un abonnement de streaming ne marchent que dans les apps DJ qui ont une licence pour ce service.",
+  q5: "Quelles langues ?", a5: "L'app sera disponible en anglais, japonais, espagnol, portugais, allemand et français.",
+  fin_h: "Envie de l'essayer en avant-première ?", fin_lead: "Laisse ton e-mail et tu feras partie des premiers à l'avoir.",
+  privacy: "Confidentialité",
+  foot: "Minimal DJ · Pas de cookies ni de pistage sur cette page."
+}
+};
+
+const sel = document.getElementById("lang");
+function pick() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && T[q]) return q;
+  try { const s = localStorage.getItem("lang"); if (s && T[s]) return s; } catch (e) {}
+  for (const l of (navigator.languages || [navigator.language || "en"])) {
+    const k = (l || "").slice(0, 2).toLowerCase();
+    if (T[k]) return k;
+  }
+  return "en";
+}
+function apply(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.title = t.title;
+  sel.value = l;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll(".js-privacy").forEach(a => { a.href = "privacy.html?lang=" + l; });
+  document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = t[el.dataset.h]; });
+  if (!FORM_URL) {
+    document.querySelectorAll(".js-signup").forEach(a => { a.textContent = t.cta_soon; });
+  }
+}
+sel.addEventListener("change", () => {
+  try { localStorage.setItem("lang", sel.value); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set("lang", sel.value); history.replaceState(null, "", u);
+  apply(sel.value);
+});
+
+document.querySelectorAll(".js-signup").forEach(a => {
+  if (FORM_URL) { a.href = FORM_URL; return; }
+  a.setAttribute("aria-disabled", "true");
+  a.removeAttribute("target");
+  a.addEventListener("click", e => e.preventDefault());
+});
+if (!FORM_URL) document.querySelectorAll(".js-note").forEach(n => n.style.visibility = "hidden");
+apply(pick());
+
+// No demo video yet: show the still image instead of an empty player.
+const v = document.querySelector(".shot video");
+function useStill() {
+  if (!v.isConnected) return;
+  const img = new Image(); img.src = "app.jpg"; img.alt = "Minimal DJ";
+  v.replaceWith(img);
+}
+v.addEventListener("error", useStill, true);
+fetch("demo.mp4", { method: "HEAD" }).then(r => { if (!r.ok) useStill(); }).catch(useStill);
+</script>
+</body>
+</html>

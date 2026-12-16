@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Minimal DJ</title>
+<meta name="theme-color" content="#0B0E12">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg: #0B0E12; --panel: #161B22; --line: #2B323C; --text: #F2F5F8; --dim: #8A94A3; --accent: #FFD60A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", Arial, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 8px; }
+  header a { color: var(--text); text-decoration: none; font-weight: 800; }
+  .switch a { color: var(--dim); font-size: 14px; margin-left: 12px; }
+  .switch a[aria-current] { color: var(--text); }
+  h1 { font-size: 32px; margin: 28px 0 4px; }
+  .date { color: var(--dim); font-size: 14px; margin: 0 0 28px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; }
+  p, li { color: #C9D1D9; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="./">Minimal DJ</a>
+    <nav class="switch"><a href="?lang=en" data-l="en">English</a><a href="?lang=ja" data-l="ja">日本語</a></nav>
+  </header>
+
+  <article data-lang="en">
+    <h1>Privacy</h1>
+    <p class="date">Last updated: December 16, 2026</p>
+    <p>Minimal DJ is made by one independent developer. The short version: we collect as little as possible, and we never sell anything about you.</p>
+
+    <h2>This website</h2>
+    <p>This site uses no cookies, no analytics and no tracking. It is hosted on GitHub Pages, and GitHub may keep standard server logs (such as IP addresses) for security. See GitHub's privacy statement for details.</p>
+
+    <h2>The launch sign-up form</h2>
+    <p>If you sign up, we collect your email address and your answers to a few optional questions (DJ experience, software you use, price you'd pay, preferred language). The form runs on Google Forms, so Google stores this data for us.</p>
+    <ul>
+      <li>We use it only to tell you when Minimal DJ launches and to decide what to build.</li>
+      <li>We never sell or share it with anyone else.</li>
+      <li>You can ask us to delete it at any time, and we will.</li>
+    </ul>
+
+    <h2>The app</h2>
+    <p>Minimal DJ is not released yet. The plan is that the app collects no personal data: your music and settings stay on your Mac. If the app checks for updates, that check only asks our download page for the latest version number. We will update this page before release if anything changes.</p>
+
+    <h2>Bug reports</h2>
+    <p>Bug reports and ideas are posted on GitHub Issues, which are public. Please don't include personal information in them.</p>
+
+    <h2>Contact</h2>
+    <p class="js-contact">To ask a question or delete your data, email us at <a class="js-mail" href="#"></a>.</p>
+  </article>
+
+  <article data-lang="ja" hidden>
+    <h1>プライバシーについて</h1>
+    <p class="date">最終更新日：2026年12月16日</p>
+    <p>Minimal DJ は、個人の開発者が作っています。集める情報はできるだけ少なくし、あなたの情報を売ることはありません。</p>
+
+    <h2>このウェブサイト</h2>
+    <p>このサイトは、Cookie・アクセス解析・追跡を使っていません。サイトは GitHub Pages で公開しており、GitHub が安全のために通常のアクセス記録（IP アドレスなど）を保存することがあります。詳しくは GitHub のプライバシーに関する説明をご覧ください。</p>
+
+    <h2>リリースのお知らせ登録フォーム</h2>
+    <p>登録すると、メールアドレスと、いくつかの任意の質問への回答（DJ の経験、使っているソフト、払ってもよい金額、使いたい言語）をお預かりします。フォームは Google フォームを使っているため、情報は Google のサービス上に保存されます。</p>
+    <ul>
+      <li>使い道は、リリースのお知らせと、何を作るかを決める参考だけです。</li>
+      <li>ほかの人や会社に売ったり渡したりすることはありません。</li>
+      <li>いつでも削除を依頼できます。依頼があれば削除します。</li>
+    </ul>
+
+    <h2>アプリ</h2>
+    <p>Minimal DJ はまだ公開前です。アプリでは個人情報を集めない予定です。曲や設定は、あなたの Mac の中だけに保存されます。アップデートの確認をする場合も、ダウンロードページに最新のバージョン番号を問い合わせるだけです。公開前に内容が変わる場合は、このページを更新します。</p>
+
+    <h2>バグ報告</h2>
+    <p>バグ報告やアイデアは GitHub Issues に投稿され、誰でも見られる状態になります。個人情報は書かないでください。</p>
+
+    <h2>お問い合わせ</h2>
+    <p class="js-contact">ご質問やデータの削除の依頼は、<a class="js-mail" href="#"></a> までメールでお送りください。</p>
+  </article>
+</div>
+<script>
+  // Put the app's own Gmail address here once it exists.
+  const CONTACT = "";
+
+  const q = new URLSearchParams(location.search).get("lang");
+  let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const want = q || saved || (navigator.language || "en").slice(0, 2);
+  const lang = want === "ja" ? "ja" : "en";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("article").forEach(a => a.hidden = a.dataset.lang !== lang);
+  document.querySelectorAll(".switch a").forEach(a => { if (a.dataset.l === lang) a.setAttribute("aria-current", "page"); });
+  document.querySelectorAll(".js-mail").forEach(a => { a.textContent = CONTACT; a.href = "mailto:" + CONTACT; });
+  if (!CONTACT) document.querySelectorAll(".js-contact").forEach(p => p.hidden = true);
+</script>
+</body>
+</html>

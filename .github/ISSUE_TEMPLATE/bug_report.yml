@@ -1,0 +1,63 @@
+name: Bug report / 不具合の報告
+description: Something doesn't work as it should. / うまく動かないところを教えてください。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Minimal DJ better. Any language is fine.
+        報告ありがとうございます。日本語・英語、どちらでも大丈夫です。
+        Please don't include personal information: this page is public. / このページは公開されます。個人情報は書かないでください。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 何が起きましたか？
+      placeholder: "Example: When I scratch on deck B, the sound stops. / 例：B のデッキでスクラッチすると音が止まる"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again? / どうすると起きますか？
+      placeholder: |
+        1. Load a song on deck B / B に曲を入れる
+        2. Press PLAY / PLAY を押す
+        3. Circle on the right half of the trackpad / トラックパッドの右半分で円を描く
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / 本当はどうなってほしかったですか？
+  - type: input
+    id: version
+    attributes:
+      label: Minimal DJ version / バージョン
+      description: "Menu: Minimal DJ › About Minimal DJ / メニューの「Minimal DJ について」"
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Mac model and macOS version / Mac の機種と macOS のバージョン
+      description: " › About This Mac / アップルメニュー › この Mac について"
+      placeholder: "MacBook Air M2, macOS 26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: audio
+    attributes:
+      label: Sound output / 音の出力先
+      options:
+        - Mac speakers / Mac のスピーカー
+        - Headphones / ヘッドホン・イヤホン
+        - Bluetooth
+        - Audio interface / オーディオインターフェース
+        - Other / その他
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or video / 画面の写真や動画
+      description: You can drag files here. / ここにファイルをドラッグできます。
