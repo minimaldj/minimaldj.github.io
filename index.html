@@ -182,7 +182,10 @@
 
 <script>
 // Paste the Google Form link here once it exists. Until then the buttons say "sign-up opens soon".
-const FORM_URL = "";
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd-MPZ5wJ0LWFNef5Db2okmlqcUCqXwzlZ8ianMhXNsKt3a5Q/viewform";
+// Pre-fills the form's "Language" question with the page language.
+const FORM_LANG_ENTRY = "entry.1056451571";
+const FORM_LANG_NAMES = { en: "English", ja: "日本語", es: "Español", pt: "Português", de: "Deutsch", fr: "Français" };
 
 // One entry per language. h1a / h1b may hold markup; everything else is plain text.
 const T = {
@@ -372,6 +375,10 @@ function apply(l) {
   document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = t[el.dataset.h]; });
   if (!FORM_URL) {
     document.querySelectorAll(".js-signup").forEach(a => { a.textContent = t.cta_soon; });
+  }
+  else {
+    const u = FORM_URL + "?usp=pp_url&" + FORM_LANG_ENTRY + "=" + encodeURIComponent(FORM_LANG_NAMES[l] || "English");
+    document.querySelectorAll(".js-signup").forEach(a => { a.href = u; });
   }
 }
 sel.addEventListener("change", () => {
